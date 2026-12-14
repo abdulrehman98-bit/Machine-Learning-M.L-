@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Mental Health Score Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#1b2433;--muted:#5d6879;--line:#d7dde8;--accent:#1f7a8c;--accent-ink:#fff;--low:#d1495b;--mid:#d9961a;--high:#2f9a67;--track:#e1e6ef;--field:#f6f8fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a26;--card:#1d2535;--ink:#e8edf6;--muted:#9aa6ba;--line:#2f3a50;--accent:#4fb3c7;--accent-ink:#0f1722;--low:#ef6b7c;--mid:#e8ae3c;--high:#4cc58a;--track:#2a3449;--field:#232d41}}
+:root[data-theme="dark"]{--bg:#141a26;--card:#1d2535;--ink:#e8edf6;--muted:#9aa6ba;--line:#2f3a50;--accent:#4fb3c7;--accent-ink:#0f1722;--low:#ef6b7c;--mid:#e8ae3c;--high:#4cc58a;--track:#2a3449;--field:#232d41}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 48px}
+h1,h2,.score{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;letter-spacing:-.01em}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;margin:0 0 8px;max-width:20ch}
+.lead{color:var(--muted);margin:0 0 28px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px 20px 8px;margin:0 0 16px}
+legend{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.05rem;padding:0 8px;margin-left:-8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.f{margin-bottom:14px;min-width:0}
+label,.lab{display:block;font-size:.9rem;font-weight:500;margin-bottom:5px}
+input[type=text],input[type=number],input[type=url],select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hr{display:grid;grid-template-columns:1fr 78px;gap:12px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0;text-align:center;padding:9px 4px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer;font-size:.9rem}
+.seg input:checked+label{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.seg input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+button{font:inherit;font-weight:600;border-radius:10px;padding:12px 20px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);flex:1;min-width:180px}
+button:disabled{opacity:.6;cursor:progress}
+aside{position:sticky;top:20px}
+@media(max-width:820px){aside{position:static}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;text-align:center}
+.gauge{width:100%;max-width:300px;margin:0 auto;display:block}
+.gauge .track{stroke:var(--track)}
+.gauge .val{stroke:var(--c,var(--muted));transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1),stroke .4s}
+.score{font-size:3.4rem;font-weight:700;line-height:1;margin:-58px 0 0;position:relative;color:var(--c,var(--muted))}
+.of{color:var(--muted);font-size:.9rem;margin:2px 0 14px}
+.band{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.2rem;margin:0 0 6px}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.err{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--low);color:var(--low);text-align:left;font-size:.92rem}
+.err code{background:var(--field);color:var(--ink);padding:2px 6px;border-radius:5px}
+details{margin-top:16px;text-align:left;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:500;font-size:.92rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:7px}
+.dot.ok{background:var(--high)}.dot.bad{background:var(--low)}
+.fine{color:var(--muted);font-size:.82rem;margin:22px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How might a student’s habits shape their mental health score?</h1>
+  <p class="lead">Enter a student’s details and the trained Random Forest model predicts a Mental Health Score. In the training data, scores run from about 3 to 10, and higher means better.</p>
+
+  <form id="form" class="grid" novalidate>
+    <div>
+      <fieldset>
+        <legend>About the student</legend>
+        <div class="row">
+          <div class="f"><label for="age">Age</label><input id="age" type="number" min="10" max="100" step="1" value="21" required></div>
+          <div class="f"><label for="gender">Gender</label><select id="gender"><option>Female</option><option>Male</option></select></div>
+          <div class="f"><label for="country">Country</label><input id="country" type="text" list="countries" value="India" required><datalist id="countries"><option>India</option><option>USA</option><option>Canada</option><option>Australia</option><option>UK</option><option>Germany</option><option>Mexico</option><option>Turkey</option><option>France</option></datalist></div>
+          <div class="f"><label for="academic">Academic level</label><select id="academic"><option>Undergraduate</option><option>Graduate</option><option>High School</option></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Phone and social media</legend>
+        <div class="row">
+          <div class="f"><label for="platform">Most used platform</label><select id="platform"></select></div>
+          <div class="f"><label for="purpose">Main purpose</label><select id="purpose"><option>Entertainment</option><option>Networking</option><option>Education</option><option>News</option></select></div>
+        </div>
+        <div class="f"><label for="usage">Daily usage (hours)</label><div class="hr"><input type="range" id="usage_r" min="0" max="24" step="0.1" value="5"><input type="number" id="usage" min="0" max="24" step="0.1" value="5"></div></div>
+        <div class="f"><label for="unlocks">Phone unlocks per day</label><input id="unlocks" type="number" min="0" step="1" value="170" required></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Daily routine</legend>
+        <div class="f"><label for="study">Study (hours per day)</label><div class="hr"><input type="range" id="study_r" min="0" max="24" step="0.1" value="3"><input type="number" id="study" min="0" max="24" step="0.1" value="3"></div></div>
+        <div class="f"><label for="sleep">Sleep (hours per night)</label><div class="hr"><input type="range" id="sleep_r" min="0" max="24" step="0.1" value="6.6"><input type="number" id="sleep" min="0" max="24" step="0.1" value="6.6"></div></div>
+        <div class="f"><label for="activity">Physical activity (hours per day)</label><div class="hr"><input type="range" id="activity_r" min="0" max="24" step="0.1" value="1.7"><input type="number" id="activity" min="0" max="24" step="0.1" value="1.7"></div></div>
+        <div class="f"><span class="lab" id="stress-l">Stress level</span>
+          <div class="seg" role="radiogroup" aria-labelledby="stress-l">
+            <input type="radio" name="stress" id="s1" value="Low"><label for="s1">Low</label>
+            <input type="radio" name="stress" id="s2" value="Medium" checked><label for="s2">Medium</label>
+            <input type="radio" name="stress" id="s3" value="High"><label for="s3">High</label>
+            <input type="radio" name="stress" id="s4" value="Very High"><label for="s4">Very High</label>
+          </div></div>
+      </fieldset>
+
+      <div class="actions">
+        <button class="primary" type="submit" id="go">Predict score</button>
+        <button type="button" id="reset">Reset form</button>
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel" aria-live="polite">
+        <svg class="gauge" viewBox="0 0 240 130" role="img" aria-label="Score gauge from 0 to 10">
+          <path class="track" d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke-width="18" stroke-linecap="round" pathLength="100"/>
+          <path class="val" id="arc" d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+        </svg>
+        <p class="score" id="score">–</p>
+        <p class="of">out of 10</p>
+        <p class="band" id="band">No prediction yet</p>
+        <p class="note" id="note">Fill in the form and choose Predict score.</p>
+        <div class="err" id="err" role="alert"></div>
+        <details>
+          <summary><span class="dot" id="dot"></span><span id="status">Checking API…</span></summary>
+          <div class="f" style="margin-top:10px"><label for="api">API address</label><input id="api" type="url" value="http://127.0.0.1:8000"></div>
+        </details>
+      </div>
+      <p class="fine">A learning project. The prediction reflects patterns in one dataset and is not medical advice.</p>
+    </aside>
+  </form>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const platforms=['Instagram','Facebook','TikTok','YouTube','Snapchat','Twitter','LinkedIn','WhatsApp','WeChat','LINE','KakaoTalk','VKontakte'];
+$('platform').innerHTML=platforms.map(p=>`<option>${p}</option>`).join('');
+const defaults={age:21,gender:'Female',country:'India',academic:'Undergraduate',platform:'Instagram',purpose:'Entertainment',usage:5,unlocks:170,study:3,sleep:6.6,activity:1.7};
+
+// keep each slider and its number box in sync
+['usage','study','sleep','activity'].forEach(k=>{
+  const r=$(k+'_r'),n=$(k);
+  r.addEventListener('input',()=>n.value=r.value);
+  n.addEventListener('input',()=>{if(n.value!=='')r.value=n.value});
+});
+
+function setStatus(ok,text){$('dot').className='dot '+(ok?'ok':'bad');$('status').textContent=text}
+const base=()=>$('api').value.trim().replace(/\/+$/,'');
+let timer;
+async function checkApi(){
+  setStatus(null,'Checking API…');$('dot').className='dot';
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),4000);
+    const r=await fetch(base()+'/',{signal:c.signal});
+    r.ok?setStatus(true,'API connected'):setStatus(false,'API replied with an error');
+  }catch(e){setStatus(false,'API not reachable')}
+}
+$('api').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(checkApi,600)});
+
+function show(score){
+  const c=score<5?'var(--low)':score<7?'var(--mid)':'var(--high)';
+  const [band,note]=score<5?['Lower range','Habits like these are linked with a lower score in the training data.']
+    :score<7?['Middle range','Habits like these are linked with a mid-range score in the training data.']
+    :['Higher range','Habits like these are linked with a higher score in the training data.'];
+  const p=$('arc').parentNode;p.style.setProperty('--c',c);$('score').style.setProperty('--c',c);
+  $('arc').style.strokeDashoffset=100-Math.max(0,Math.min(10,score))*10;
+  $('score').textContent=score.toFixed(2);$('band').textContent=band;$('note').textContent=note;
+}
+function showErr(html){const e=$('err');e.innerHTML=html;e.style.display='block'}
+
+$('form').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('err').style.display='none';
+  if(!ev.target.checkValidity()){ev.target.reportValidity();return}
+  const body={
+    age:parseInt($('age').value,10),gender:$('gender').value,country:$('country').value.trim(),
+    academic_level:$('academic').value,most_used_platform:$('platform').value,purpose_of_use:$('purpose').value,
+    avg_daily_usage_hours:parseFloat($('usage').value),daily_unlocks:parseInt($('unlocks').value,10),
+    study_hours:parseFloat($('study').value),physical_activity_hours:parseFloat($('activity').value),
+    sleep_hours_per_night:parseFloat($('sleep').value),
+    stress_level:document.querySelector('input[name=stress]:checked').value
+  };
+  const btn=$('go');btn.disabled=true;btn.textContent='Predicting…';
+  try{
+    const r=await fetch(base()+'/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await r.json().catch(()=>({}));
+    if(r.ok){show(data.predicted_mental_health_score);setStatus(true,'API connected')}
+    else if(r.status===422&&Array.isArray(data.detail)){
+      showErr('Some values were rejected:<br>'+data.detail.map(d=>`${(d.loc||[]).slice(-1)[0]}: ${d.msg}`).join('<br>'));
+    }else showErr('The API returned an error ('+r.status+'). Check the terminal running FastAPI for details.');
+  }catch(e){
+    setStatus(false,'API not reachable');
+    showErr('Can’t reach the API at '+base()+'. Start it from the folder with main.py using <code>uvicorn main:app --reload</code>, then try again.');
+  }finally{btn.disabled=false;btn.textContent='Predict score'}
+});
+
+$('reset').addEventListener('click',()=>{
+  Object.entries(defaults).forEach(([k,v])=>{$(k).value=v;if($(k+'_r'))$(k+'_r').value=v});
+  $('s2').checked=true;$('err').style.display='none';
+  $('arc').style.strokeDashoffset=100;$('score').textContent='–';
+  $('band').textContent='No prediction yet';$('note').textContent='Fill in the form and choose Predict score.';
+});
+checkApi();
+</script>
+</body>
+</html>
